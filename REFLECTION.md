@@ -24,3 +24,17 @@ As i click the Place Order, handleSubmit from CheckoutForm will validates the fo
 
 orders is a top level collection because order belongs to the student and vendor. This allow me to query by studentUid for student page and by vendorId for vendor's page.
 Each order will copies VendorName with item's name and price as Firestore has no joins function. thus it can show everything in a document. This allow old orders are kept correctly. If a vendor change a price or deletes item, the old order still shows what student have bought to keep in record
+
+3.Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it? Paste that line.
+
+The data is stored in the orders/{orderId} document, inside the items array ; ItemId, name, price, qty and note.
+note: note?.trim() ?? "" is then writen in placeOrders. OrdersPage.jsx reads the code and gets its data from the onSnapshot query in subscribeToMyOrders.
+
+          <ul>
+            {order.items.map((i) => (
+              <li key={i.itemId}>
+                {i.qty} × {i.name}
+                {i.note && <span className="muted"> ({i.note})</span>}
+              </li>
+            ))}
+          </ul>
