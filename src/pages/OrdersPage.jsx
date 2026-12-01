@@ -25,7 +25,14 @@ function OrdersPage() {
           <h3>
             {order.vendorName} · pickup {order.pickupTime}
           </h3>
-          <p>{order.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</p>
+          <ul>
+            {order.items.map((i) => (
+              <li key={i.itemId}>
+                {i.qty} × {i.name}
+                {i.note && <span className="muted"> ({i.note})</span>}
+              </li>
+            ))}
+          </ul>
           <p className="muted">
             Placed{" "}
             {order.createdAt
