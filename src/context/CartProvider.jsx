@@ -1,9 +1,13 @@
 import { CartContext } from "./cart-context.js";
 import useLocalStorage from "../hooks/useLocalStorage.js";
+import { useAuth } from "../hooks/useAuth.js";
 
 function CartProvider({ children }) {
-  const [cart, setCart] = useLocalStorage("campuseats-cart", []); // { item, qty, note }
-  const [orders, setOrders] = useLocalStorage("campuseats-orders", []);
+  const { user } = useAuth();
+  const [cart, setCart] = useLocalStorage(
+    `campuseats-cart-${user?.uid ?? "guest"}`,
+    [],
+  );
 
   const count = cart.reduce((sum, line) => sum + line.qty, 0);
   const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0);
@@ -41,32 +45,19 @@ function CartProvider({ children }) {
   }
 
   // Saves the order, empties the cart, and returns the order for the caller.
-  function placeOrder(details) {
-    const order = {
-      id: Date.now(),
-      ...details,
-      lines: cart,
-      total,
-      placedAt: new Date().toISOString(),
-    };
-    setOrders((prev) => [...prev, order]);
+  function clearCart() {
     setCart([]);
-    return order;
   }
-  function receiveOrder(orderId) {
-    setOrders((prev) => prev.filter((order) => order.id !== orderId));
-  }
+
   const value = {
     cart,
-    orders,
     count,
     total,
     addToCart,
     changeQty,
     changeNote,
     removeFromCart,
-    placeOrder,
-    receiveOrder,
+    clearCart,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

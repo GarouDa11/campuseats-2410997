@@ -1,8 +1,13 @@
 import { Link } from "react-router";
-import useCart from "../hooks/useCart.js";
+import { useMyOrders } from "../hooks/useMyOrders";
+import OrderActions from "../components/OrderActions.jsx";
 
 function OrdersPage() {
-  const { orders, receiveOrder } = useCart();
+  const { orders, loading, error } = useMyOrders(); // replaces useCart().orders
+
+  if (loading) return <p className="muted">Loading your orders…</p>;
+  if (error)
+    return <p className="field-error">Could not load orders: {error}</p>;
 
   if (orders.length === 0) {
     return (
@@ -15,41 +20,20 @@ function OrdersPage() {
   return (
     <section>
       <h2>Your orders</h2>
-      {[...orders].reverse().map((order) => (
+      {orders.map((order) => (
         <article key={order.id} className="card">
           <h3>
-            {order.name} · Mahallah {order.mahallah}
+            {order.vendorName} · pickup {order.pickupTime}
           </h3>
+          <p>{order.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</p>
           <p className="muted">
-            Pickup {order.pickupTime} · placed{" "}
-            {new Date(order.placedAt).toLocaleString()}
+            Placed{" "}
+            {order.createdAt
+              ? order.createdAt.toDate().toLocaleString("en-MY")
+              : "just now"}
           </p>
-          <ul>
-            {order.lines.map((line) => (
-              <li key={line.item.id}>
-                {line.qty} × {line.item.name}
-                {line.note?.trim() && (
-                  <span className="muted"> ({line.note})</span>
-                )}
-              </li>
-            ))}
-          </ul>
-          <p className="cart-total">Total: RM {order.total.toFixed(2)}</p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              if (
-                window.confirm(
-                  "Mark this order as received? It will be removed.",
-                )
-              ) {
-                receiveOrder(order.id);
-              }
-            }}
-          >
-            Mark as received
-          </button>
+          <p className="cart-total">RM {order.total.toFixed(2)}</p>
+          {order.status === "Received" && <OrderActions order={order} />}
         </article>
       ))}
     </section>

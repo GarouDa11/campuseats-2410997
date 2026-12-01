@@ -1,4 +1,4 @@
-import useVendors from "../hooks/useVendors.js";
+import { useVendors } from "../hooks/useVendors.js";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import VendorCard from "../components/VendorCard.jsx";
 
