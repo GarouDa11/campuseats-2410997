@@ -292,14 +292,27 @@ a.card:hover {
   flex-wrap: wrap;
 }
 .status-steps li {
-  padding: 0.15rem 0.6rem;
+  list-style: none;
+}
+.step {
+  width: auto;
+  padding: 0.15rem 0.7rem;
+  border: 0;
   border-radius: 999px;
   background: #eef0f3;
+  color: inherit;
   font-size: 0.8rem;
+  cursor: pointer;
 }
-.status-steps li.done {
+.step:hover:not(:disabled) {
+  background: #d9efe0;
+}
+.step.done {
   background: var(--green);
   color: #fff;
+}
+.step:disabled {
+  cursor: not-allowed;
 }
 .order-controls {
   margin-top: 0.8rem;

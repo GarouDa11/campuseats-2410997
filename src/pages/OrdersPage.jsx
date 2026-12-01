@@ -40,7 +40,7 @@ function OrdersPage() {
               : "just now"}
           </p>
           <p className="cart-total">RM {order.total.toFixed(2)}</p>
-          {order.status === "Received" && <OrderActions order={order} />}
+          <OrderActions order={order} />
         </article>
       ))}
     </section>

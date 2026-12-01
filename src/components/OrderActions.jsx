@@ -1,11 +1,26 @@
 import { useState } from "react";
-import { changePickupTime, cancelOrder } from "../services/orders.js";
+import {
+  changePickupTime,
+  cancelOrder,
+  updateOrderStatus,
+} from "../services/orders.js";
 import OrderStatus from "./OrderStatus.jsx";
 
 function OrderActions({ order }) {
   const [time, setTime] = useState(order.pickupTime);
   const [error, setError] = useState("");
-  const editable = order.status === "Received";
+  const editable = order.status === "Preparing";
+
+  async function handleStatus(next) {
+    if (!window.confirm(`Mark this order as ${next}? You can't go back.`))
+      return;
+    setError("");
+    try {
+      await updateOrderStatus(order.id, next);
+    } catch (err) {
+      setError(`Could not update the status: ${err.message}`);
+    }
+  }
 
   async function handleSaveTime() {
     setError("");
@@ -32,7 +47,7 @@ function OrderActions({ order }) {
   return (
     <div className="order-controls">
       <div className="order-row">
-        <OrderStatus status={order.status} />
+        <OrderStatus status={order.status} onChange={handleStatus} />
         {editable && (
           <div className="pickup-edit">
             <label htmlFor={`time-${order.id}`}>Pickup</label>

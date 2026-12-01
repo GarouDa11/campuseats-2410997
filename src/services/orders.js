@@ -35,7 +35,7 @@ export async function placeOrders(user, cart, details) {
         note: note?.trim() ?? "",
       })),
       total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
-      status: "Received",
+      status: "Preparing",
       createdAt: serverTimestamp(),
     });
   }
@@ -65,4 +65,8 @@ export function changePickupTime(orderId, pickupTime) {
 
 export function cancelOrder(orderId) {
   return deleteDoc(doc(db, "orders", orderId));
+}
+
+export function updateOrderStatus(orderId, status) {
+  return updateDoc(doc(db, "orders", orderId), { status });
 }
