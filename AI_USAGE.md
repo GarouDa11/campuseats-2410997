@@ -36,6 +36,6 @@
 ## Week 6
 
 - Tool(s): Claude ai
-- What I asked for: I was confuse on the useVendor.js then i realized there was actually another file useVendors.js
-- What I kept, changed or rejected, and why: The ai just pointed out the difference between the two file .js
-- One thing the AI got wrong and how I fixed it: None
+- What I asked for: I use it as i got some logical error whereby, the cart seems to be sharing with all users including non user who havent login
+- What I kept, changed or rejected, and why: I have to create a special key for everyone in the useLocalStorage
+- One thing the AI got wrong and how I fixed it: none
