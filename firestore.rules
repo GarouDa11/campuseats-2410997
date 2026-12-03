@@ -1,6 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
     function signedIn() { return request.auth != null; }
     function isUser(uid) { return signedIn() && request.auth.uid == uid; }
     function userDoc() {
@@ -13,7 +14,7 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid;
     }
     // Position of a status in the flow. Higher = further along.
-   function rank(s) {
+    function rank(s) {
       return s == 'Received' ? 0 : s == 'Preparing' ? 1 : s == 'Ready' ? 2 : 3;
     }
 
@@ -48,37 +49,32 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.studentUid == request.auth.uid
         || resource.data.vendorOwnerUid == request.auth.uid || isAdmin());
 
-      // TODO 4: a student creates their own order, starting at 'Preparing',
+      // TODO 4: a student creates their own order, starting at 'Received',
       // and the owner on the order must be the real owner of that stall.
       allow create: if signedIn()
         && request.resource.data.studentUid == request.auth.uid
-        && request.resource.data.status == 'Preparing'
+        && request.resource.data.status == 'Received'
         && request.resource.data.vendorOwnerUid
              == vendorOwner(request.resource.data.vendorId);
 
-      // TODO 5 and 6: three kinds of update, nothing else.
       allow update: if signedIn() && (
-        // the vendor moves the status forward to Ready or Collected
+        // TODO 5: the vendor changes only the status, and only forward
         (resource.data.vendorOwnerUid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-          && request.resource.data.status in ['Ready', 'Collected']
+          && request.resource.data.status in ['Preparing', 'Ready', 'Collected']
           && rank(request.resource.data.status) > rank(resource.data.status))
-        // the student changes the pickup time, only while Preparing
+        // TODO 6: the student changes only the pickup time, while Received
+        // (items and notes can't change: they aren't in the list)
         || (resource.data.studentUid == request.auth.uid
-          && resource.data.status == 'Preparing'
+          && resource.data.status == 'Received'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime']))
-        // the student confirms Received, only after the vendor marked Collected
-        || (resource.data.studentUid == request.auth.uid
-          && resource.data.status == 'Collected'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-          && request.resource.data.status == 'Received')
         || isAdmin()
       );
 
-      // the student cancels their own order, only while Preparing
+      // TODO 6: the student cancels their own order, while Received
       allow delete: if signedIn()
         && ((resource.data.studentUid == request.auth.uid
-             && resource.data.status == 'Preparing')
+             && resource.data.status == 'Received')
             || isAdmin());
     }
   }

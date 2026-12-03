@@ -38,7 +38,7 @@ export async function placeOrders(user, cart, details) {
         note: note?.trim() ?? "",
       })),
       total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
-      status: "Preparing",
+      status: "Received",
       createdAt: serverTimestamp(),
     });
   }
