@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+    function userDoc() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+    function isAdmin() {
+      return signedIn() && exists(userDoc()) && get(userDoc()).data.role == 'admin';
+    }
+    function vendorOwner(vendorId) {
+      return get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid;
+    }
+    // Position of a status in the flow. Higher = further along.
+   function rank(s) {
+      return s == 'Received' ? 0 : s == 'Preparing' ? 1 : s == 'Ready' ? 2 : 3;
+    }
+
+    match /users/{uid} {
+      allow read: if isUser(uid) || isAdmin();
+      allow create: if isUser(uid) && request.resource.data.role == 'student';
+      allow update: if isAdmin()
+        || (isUser(uid) && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    match /vendors/{vendorId} {
+      allow read: if resource.data.approved == true || isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isAdmin()
+        || (signedIn() && request.resource.data.ownerUid == request.auth.uid
+            && request.resource.data.approved == false);
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid
+            && request.resource.data.approved == resource.data.approved
+            && request.resource.data.ownerUid == resource.data.ownerUid);
+      allow delete: if isAdmin();
+
+      match /menu/{itemId} {
+        allow read: if true;
+        allow write: if isAdmin()
+          || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn() && (resource.data.studentUid == request.auth.uid
+        || resource.data.vendorOwnerUid == request.auth.uid || isAdmin());
+
+      // TODO 4: a student creates their own order, starting at 'Preparing',
+      // and the owner on the order must be the real owner of that stall.
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'Preparing'
+        && request.resource.data.vendorOwnerUid
+             == vendorOwner(request.resource.data.vendorId);
+
+      // TODO 5 and 6: three kinds of update, nothing else.
+      allow update: if signedIn() && (
+        // the vendor moves the status forward to Ready or Collected
+        (resource.data.vendorOwnerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['Ready', 'Collected']
+          && rank(request.resource.data.status) > rank(resource.data.status))
+        // the student changes the pickup time, only while Preparing
+        || (resource.data.studentUid == request.auth.uid
+          && resource.data.status == 'Preparing'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime']))
+        // the student confirms Received, only after the vendor marked Collected
+        || (resource.data.studentUid == request.auth.uid
+          && resource.data.status == 'Collected'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'Received')
+        || isAdmin()
+      );
+
+      // the student cancels their own order, only while Preparing
+      allow delete: if signedIn()
+        && ((resource.data.studentUid == request.auth.uid
+             && resource.data.status == 'Preparing')
+            || isAdmin());
+    }
+  }
+}

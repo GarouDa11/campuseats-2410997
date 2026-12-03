@@ -11,6 +11,8 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase.js";
 
+export const STATUSES = ["Received", "Preparing", "Ready", "Collected"];
+
 export async function placeOrders(user, cart, details) {
   const byVendor = new Map();
   for (const line of cart) {
@@ -27,6 +29,7 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName: lines[0].item.vendorName,
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
       items: lines.map(({ item, qty, note }) => ({
         itemId: item.id,
         name: item.name,
@@ -55,6 +58,18 @@ export function subscribeToMyOrders(uid, onData, onError) {
       );
       onData(orders);
     },
+    onError,
+  );
+}
+
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const q = query(
+    collection(db, "orders"),
+    where("vendorOwnerUid", "==", ownerUid),
+  );
+  return onSnapshot(
+    q,
+    (s) => onData(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
     onError,
   );
 }

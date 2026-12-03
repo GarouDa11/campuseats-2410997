@@ -4,8 +4,18 @@ import { useAuth } from "../hooks/useAuth.js";
 
 function Header() {
   const { count } = useCart();
-  const { user, logout } = useAuth();
+  const { user, role, logout } = useAuth();
   const navigate = useNavigate();
+
+  {
+    role === "vendor" && <NavLink to="/dashboard">Dashboard</NavLink>;
+  }
+  {
+    role === "admin" && <NavLink to="/admin">Admin</NavLink>;
+  }
+  {
+    role === "student" && <NavLink to="/become-vendor">Sell food</NavLink>;
+  }
 
   async function handleLogout() {
     await logout();
@@ -28,7 +38,9 @@ function Header() {
 
         {user ? (
           <>
-            <span className="muted">Hi, {user.displayName || user.email}</span>
+            <span className="greeting">
+              Hi, {user.displayName || user.email}
+            </span>
             <button type="button" className="link" onClick={handleLogout}>
               Log out
             </button>

@@ -30,6 +30,10 @@ body {
   background: var(--green);
   color: #fff;
 }
+.header .greeting {
+  color: #ffd54f;
+  font-weight: 600;
+}
 .logo {
   margin: 0;
   font-size: 1.4rem;

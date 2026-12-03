@@ -9,18 +9,7 @@ import OrderStatus from "./OrderStatus.jsx";
 function OrderActions({ order }) {
   const [time, setTime] = useState(order.pickupTime);
   const [error, setError] = useState("");
-  const editable = order.status === "Preparing";
-
-  async function handleStatus(next) {
-    if (!window.confirm(`Mark this order as ${next}? You can't go back.`))
-      return;
-    setError("");
-    try {
-      await updateOrderStatus(order.id, next);
-    } catch (err) {
-      setError(`Could not update the status: ${err.message}`);
-    }
-  }
+  const editable = order.status === "Received";
 
   async function handleSaveTime() {
     setError("");
@@ -47,7 +36,7 @@ function OrderActions({ order }) {
   return (
     <div className="order-controls">
       <div className="order-row">
-        <OrderStatus status={order.status} onChange={handleStatus} />
+        <OrderStatus status={order.status} />
         {editable && (
           <div className="pickup-edit">
             <label htmlFor={`time-${order.id}`}>Pickup</label>

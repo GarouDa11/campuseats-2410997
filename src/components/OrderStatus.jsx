@@ -1,4 +1,4 @@
-const STEPS = ["Preparing", "Ready", "Collected", "Received"];
+const STEPS = ["Received", "Preparing", "Ready", "Collected"];
 
 function OrderStatus({ status, onChange }) {
   const index = STEPS.indexOf(status);
