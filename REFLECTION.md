@@ -38,3 +38,40 @@ note: note?.trim() ?? "" is then writen in placeOrders. OrdersPage.jsx reads the
               </li>
             ))}
           </ul>
+
+# Week 7 Reflection
+
+1.Copy one rule from your firestore. rules (the order or the
+menu rule) and explain it line by line: who is allowed, and which
+condition stops everyone else.
+
+      match /menu/{itemId} {
+        allow read: if true;
+        allow write: (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+      }
+
+This code is for the vendors' menu collection of items. the allow read : if true is used so that everyone can preview the menu available in the vendor without login. as for allow write, only if the user is signed in and a vendorOwner for can update or delete their menus in their own vendor according to their Uid. condition (signedIn() && vendorOwner(vendorId) == request.auth.uid)
+
+2.For users, vendors, menu and orders: who can read and who
+can write each one, according to your rules?
+
+users
+read: everyone (sign in) can read their own profile
+write: a person can only create a profile as a student first. role can be change by admin only or delete users.
+
+vendors
+read: everyone can see approved stalls.
+write: a student can apply for a stall selling items but unapproved. To be visible, requires admin approval.
+
+menu
+read:  everyone can read  menu without logging in.
+write: only vendors owner can manage their own menu in the dashboard to add new menu , update stock or delete.
+
+orders
+read: student, vendors and admins can read their orders.
+write: student can only create the orders and only change pickup time or cancel order in Received state. The vendor can move the status of orders.
+
+3.Why is hiding the vendor buttons in React not enough to stop a
+student changing a menu price? What actually stops it?
+
+To keep the website on security , so that student unable to do web exploitation such as editting the menu price and send straight to the firestore. Therfore. adding a firestore.rules it acts as the verification to allow person to do action. For example, only owner with a specific uid can change the menu price.

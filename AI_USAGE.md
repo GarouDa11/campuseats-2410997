@@ -39,3 +39,10 @@
 - What I asked for: I use it as i got some logical error whereby, the cart seems to be sharing with all users including non user who havent login
 - What I kept, changed or rejected, and why: I have to create a special key for everyone in the useLocalStorage
 - One thing the AI got wrong and how I fixed it: none
+
+
+## Week 7
+- Tool(s): Claude ai
+- What I asked for: I used ai for the personal feature as i wasnt clear with the sentence and to clarify on the target
+- What I kept, changed or rejected, and why: I take the code for the vendors to see the orders note while also add the rules in firestorerules to prevent student change the note after ordered.
+- One thing the AI got wrong and how I fixed it: none
